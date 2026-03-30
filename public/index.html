@@ -1,14 +1,110 @@
 <!DOCTYPE html>
-<html lang="">
-  <head>
-    <meta charset="UTF-8">
-    <link rel="icon" href="/favicon.ico">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Vite App</title>
-    <script type="module" crossorigin src="/assets/index-CpVnGWGy.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-DGUP5Yzb.css">
-  </head>
-  <body>
-    <div id="app"></div>
-  </body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Form Submission</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 0;
+    }
+    .container {
+      max-width: 500px;
+      margin: 50px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 { text-align: center; }
+    input, textarea, button {
+      width: 100%;
+      margin-bottom: 15px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+    .submitted-forms {
+      margin-top: 30px;
+    }
+    .form-item {
+      border-bottom: 1px solid #ddd;
+      padding: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>Submit Form</h1>
+  <form id="myForm">
+    <input type="text" name="name" placeholder="Name" required>
+    <input type="email" name="email" placeholder="Email" required>
+    <textarea name="message" placeholder="Message" rows="4"></textarea>
+    <button type="submit">Submit</button>
+  </form>
+
+  <div class="submitted-forms">
+    <h2>Submitted Forms</h2>
+    <div id="formsList"></div>
+  </div>
+</div>
+
+<script>
+const form = document.getElementById("myForm");
+const formsList = document.getElementById("formsList");
+
+// Fetch and display forms
+async function loadForms() {
+  const res = await fetch("/api/forms");
+  const forms = await res.json();
+
+  formsList.innerHTML = forms.map(f => `
+    <div class="form-item">
+      <strong>${f.name}</strong> (${f.email})<br>
+      ${f.message || ""}
+    </div>
+  `).join("");
+}
+
+// Submit new form
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+
+  const formData = new FormData(form);
+  const data = Object.fromEntries(formData.entries());
+
+  const res = await fetch("/api/forms", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+
+  if (res.ok) {
+    alert("Form submitted!");
+    form.reset();
+    loadForms();
+  } else {
+    alert("Error submitting form");
+  }
+});
+
+// Initial load
+loadForms();
+</script>
+
+</body>
 </html>
